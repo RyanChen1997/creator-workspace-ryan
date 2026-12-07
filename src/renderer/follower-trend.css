@@ -1,0 +1,53 @@
+.summary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 0;
+}
+.summary .stat + .stat { border-left: 1px solid var(--line); padding-left: clamp(18px, 3vw, 42px); }
+.summary .stat small { color: var(--muted); }
+.summary .stat strong { margin-top: 3px; }
+follower-trend {
+  position: relative;
+  display: block;
+  grid-column: 1 / -1;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  font-variant-numeric: tabular-nums;
+}
+follower-trend header, follower-trend header div { display: flex; align-items: center; gap: 12px; }
+follower-trend header { justify-content: space-between; flex-wrap: wrap; margin-bottom: 10px; }
+follower-trend h2 { font-size: 16px; line-height: 1.3; margin: 0; }
+follower-trend header div { color: var(--muted); font-size: 12px; gap: 8px; }
+follower-trend header small { font-size: inherit; border-left: 1px solid var(--line); padding-left: 8px; }
+.ft-plot { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+.ft-plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.ft-plot text { font-family: inherit; font-size: 11px; fill: var(--muted); }
+.ft-plot .ft-caption { font-weight: 600; fill: var(--ink); font-size: 12px; }
+.ft-grid { stroke: var(--line); stroke-dasharray: 3 5; }
+.ft-zero { stroke: #adbbca; }
+.ft-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.ft-area { fill: var(--accent); opacity: .055; }
+.ft-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+.ft-plot .ft-latest { fill: var(--accent); font-size: 12px; font-weight: 650; }
+.ft-bar { fill: #4b8d7b; }
+.ft-plot .ft-growth { fill: var(--good); font-size: 12px; font-weight: 650; }
+.ft-plot .loss { fill: #b35b46; }
+.ft-bar.flat { fill: var(--muted); }
+.ft-guide line { stroke: var(--muted); stroke-dasharray: 2 3; }
+.ft-guide circle { fill: var(--accent); stroke: white; stroke-width: 2; }
+.ft-tip {
+  position: absolute;
+  top: 62px;
+  width: 150px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px #182b4717;
+  background: var(--surface);
+  pointer-events: none;
+  font-size: 12px;
+}
+.ft-tip b { display: block; margin-bottom: 6px; }
+.ft-tip span { display: flex; align-items: baseline; justify-content: space-between; color: var(--muted); }
+.ft-tip strong { color: var(--ink); }
+.ft-empty { color: var(--muted); margin: 24px 0; font-size: 13px; }

@@ -1,0 +1,240 @@
+:root {
+  color-scheme: light;
+  --ink: #182b47;
+  --muted: #586981;
+  --accent: #2556ab;
+  --line: #d5dfec;
+  --bg: #f2f6fa;
+  --surface: #fff;
+  --good: #217247;
+  font:
+    15px/1.55 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+.pair-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+}
+.pair-card {
+  width: min(100%, 488px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 14px 40px -20px #24365740;
+  overflow: hidden;
+}
+.mast {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 16px 26px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 650;
+}
+.mast > span {
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--muted);
+}
+.brand-mark {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  padding: 5px;
+  background: var(--ink);
+  border-radius: 5px;
+  height: 23px;
+}
+.brand-mark i {
+  width: 3px;
+  background: white;
+  height: 6px;
+}
+.brand-mark i:nth-child(2) {
+  height: 10px;
+}
+.brand-mark i:last-child {
+  height: 13px;
+}
+.pair-body {
+  padding: 26px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(23px, 4vw, 31px);
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}
+h2 {
+  font-size: 17px;
+}
+.route {
+  display: flex;
+  align-items: center;
+  margin: 22px 0 26px;
+  color: var(--muted);
+  gap: 0;
+}
+.route span {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.route i {
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+.route-node {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  margin-inline: 5px;
+}
+.readout {
+  border-left: 3px solid var(--accent);
+  padding-left: 13px;
+}
+.readout p,
+.instructions {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.pair-card[data-state='paired'] .readout {
+  border-color: var(--good);
+}
+[data-state='paired'] .route-node {
+  border-color: var(--good);
+  background: var(--good);
+}
+[data-state='missing'] .readout,
+[data-state='expired'] .readout,
+[data-state='missing'] .route-node,
+[data-state='expired'] .route-node {
+  border-color: #ad7420;
+}
+ol {
+  padding-left: 22px;
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+li + li {
+  margin-top: 5px;
+}
+code {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+footer {
+  padding: 12px 26px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+/* Same extension document is shown in both a toolbar popup and a full tab. */
+.extension-page {
+  min-width: 300px;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+.extension-page .pair-card {
+  width: min(100vw, 400px);
+}
+.extension-page h1 {
+  font-size: 23px;
+}
+.extension-page .pair-body {
+  padding: 20px;
+}
+.extension-page .mast {
+  padding: 13px 20px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0;
+}
+.actions button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  padding: 7px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.actions #pair {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.actions button:not(:disabled):hover {
+  filter: brightness(0.94);
+}
+.actions button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#status {
+  font-size: 13px;
+  color: var(--muted);
+}
+#status.connected {
+  color: var(--good);
+}
+#status.connected::before {
+  content: '● ';
+  font-size: 11px;
+}
+@media (max-width: 420px) {
+  .extension-page .pair-card {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .pair-page {
+    padding: 14px;
+  }
+  .pair-body {
+    padding: 20px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-state='checking'] .route-node {
+    animation: checking 1s ease-in-out infinite alternate;
+  }
+  @keyframes checking {
+    to {
+      opacity: 0.45;
+    }
+  }
+}

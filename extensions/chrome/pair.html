@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>连接创作工作台</title>
+    <link rel="stylesheet" href="pair.css" />
+  </head>
+  <body class="extension-page">
+    <main class="pair-card">
+      <header class="mast">
+        <b class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></b
+        >创作工作台<span>Chrome 扩展</span>
+      </header>
+      <div class="pair-body">
+        <h1>连接桌面工作台</h1>
+        <p class="instructions">
+          保持桌面工作台打开，点击配对，按提示确认本机连接。
+        </p>
+        <div class="actions">
+          <button id="pair">配对</button><button id="forget">解除配对</button>
+        </div>
+        <p role="status" id="status">正在检查连接…</p>
+      </div>
+    </main>
+    <script src="pair.js"></script>
+  </body>
+</html>

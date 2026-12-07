@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta name="theme-color" content="#f5f3ed" />
+    <meta
+      name="description"
+      content="浏览作品脚本、排版封面与平台文案，查看七个平台的演示粉丝数据。"
+    />
+    <title>编辑桌 · 作品工作区</title>
+    <link rel="stylesheet" href="desk.css" />
+    <script defer src="desk.js"></script>
+  </head>
+  <body>
+    <a href="#main" class="skip">跳到作品区</a>
+    <header class="mast">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+          <rect width="32" height="32" rx="3" fill="#a63827" />
+          <path
+            d="M7 7h8v17H7zM18 7h7M18 12h7M18 17h7M18 22h7"
+            fill="none"
+            stroke="#fff7e9"
+            stroke-width="2"
+          /></svg
+        ><strong>编辑桌</strong><span>EDITORIAL DESK</span>
+      </div>
+      <div class="workspace">
+        <i></i>本地工作区<span class="division"></span><b>演示</b>
+      </div>
+    </header>
+    <div class="shell">
+      <aside class="sidebar" aria-label="工作区导航">
+        <div class="nav-caption">
+          <span>工作区目录</span><small>INDEX</small>
+        </div>
+        <nav>
+          <button id="overview"></button
+          ><button
+            id="works"
+            aria-expanded="true"
+            aria-controls="work-list"
+          ></button>
+          <div id="work-list"></div>
+        </nav>
+        <div class="shelf-foot">
+          <span class="folder-mark">▧</span>
+          <div>创作档案室<small>本地演示工作区</small></div>
+          <span class="local-mark">A</span>
+        </div>
+      </aside>
+      <main id="main" tabindex="-1">
+        <div class="bar">
+          <span id="crumb"></span
+          ><span class="edition">工作清样 <i>/</i> DESK A</span>
+        </div>
+        <div id="view"></div>
+      </main>
+    </div>
+    <noscript>此交互原型需要启用 JavaScript；无需联网。</noscript>
+  </body>
+</html>

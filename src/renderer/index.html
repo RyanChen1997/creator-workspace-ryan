@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN" data-design="ledger">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; media-src cw-video:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>创作工作台</title>
+    <link rel="stylesheet" href="../../prototypes/v2-ui/base.css" />
+    <link rel="stylesheet" href="../../prototypes/ledger/ledger.css" />
+    <meta name="referrer" content="no-referrer" />
+    <link
+      rel="stylesheet"
+      href="../../node_modules/codemirror/lib/codemirror.css"
+    />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="documents.css" />
+    <script
+      defer
+      src="../../node_modules/codemirror/lib/codemirror.js"
+    ></script>
+    <script defer src="../../node_modules/codemirror/mode/xml/xml.js"></script>
+    <script
+      defer
+      src="../../node_modules/codemirror/mode/markdown/markdown.js"
+    ></script>
+    <script
+      defer
+      src="../../node_modules/markdown-it/dist/browser/markdown-it.umd.min.js"
+    ></script>
+    <script
+      defer
+      src="../../node_modules/markdown-it-task-lists/dist/markdown-it-task-lists.min.js"
+    ></script>
+    <script defer src="documents.js"></script>
+    <script defer src="platform-library.js"></script>
+    <link rel="stylesheet" href="follower-trend.css" />
+    <script defer src="follower-trend.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到主区</a>
+    <div id="app"></div>
+    <p id="notice" role="alert" hidden></p>
+    <dialog id="new-work">
+      <form>
+        <h2>新建作品</h2>
+        <label
+          >作品名称<input
+            name="title"
+            required
+            maxlength="100"
+            autocomplete="off" /></label
+        ><label>选题创建日期<input name="date" required type="date" /></label>
+        <p class="muted">作品将保存在工作区的「作品」文件夹中。</p>
+        <div class="tools">
+          <button type="button" data-close>取消</button
+          ><button class="primary">创建作品</button>
+        </div>
+        <p class="form-error" role="alert"></p>
+      </form>
+    </dialog>
+  </body>
+</html>

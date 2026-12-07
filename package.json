@@ -1,0 +1,29 @@
+{
+  "name": "creator-workspace-ryan",
+  "version": "0.1.0",
+  "private": true,
+  "description": "本地优先的自媒体工作台",
+  "main": "src/main.cjs",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "test:platforms": "node test/creator-pages.cjs && node test/remaining-pages.cjs && node test/history-pages.cjs && node test/detail-pages.cjs",
+    "test:pair": "node test/extension-pair.cjs",
+    "test:desktop": "node test/desktop-smoke.cjs"
+  },
+  "dependencies": {
+    "chokidar": "4.0.3",
+    "codemirror": "5.65.21",
+    "markdown-it": "15.0.3",
+    "markdown-it-task-lists": "2.1.1",
+    "ws": "8.23.1",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "electron": "43.1.0",
+    "playwright-core": "1.65.1"
+  }
+}

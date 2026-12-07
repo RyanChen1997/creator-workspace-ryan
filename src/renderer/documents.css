@@ -1,0 +1,107 @@
+.doc-head,
+.doc-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.doc-head .tools {
+  margin-left: auto;
+}
+.doc-head h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.doc-actions small {
+  margin-right: auto;
+}
+.doc-title {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.doc-title input {
+  font: 600 20px/1.5 inherit;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+}
+.CodeMirror {
+  height: clamp(220px, 42vh, 600px);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font:
+    15px/1.8 ui-monospace,
+    monospace;
+  color: var(--ink);
+  padding: 6px;
+}
+.md-body {
+  max-width: 84ch;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+  color: var(--ink);
+}
+.paper .md-body p {
+  color: inherit;
+  margin: 0 0 0.9em;
+  font-size: 15px;
+  line-height: 1.8;
+}
+.md-body h1,
+.md-body h2,
+.md-body h3 {
+  margin: 1em 0 0.4em;
+  letter-spacing: normal;
+}
+.md-body img {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  margin: 8px 0;
+}
+.md-body blockquote {
+  border-left: 3px solid var(--line);
+  margin: 10px 0;
+  padding: 0 14px;
+  color: var(--muted);
+}
+.md-body table {
+  border-collapse: collapse;
+  display: block;
+  overflow: auto;
+}
+.md-body td,
+.md-body th {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+}
+.md-body pre {
+  padding: 12px;
+  background: var(--bg);
+  overflow: auto;
+  border-radius: 6px;
+}
+.md-body :not(pre) > code {
+  background: var(--bg);
+  padding: 0.1em 0.3em;
+}
+.md-body a {
+  color: var(--accent);
+}
+.doc-error {
+  color: #9d382b !important;
+}
+.doc-error:empty {
+  display: none;
+}
+.copyselect button {
+  border: 1px solid var(--line);
+}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.DS_Store
+
+# Local prototype checks and browser profiles
+/prototypes/*/.taste-skill/
+
+# Keep local documentation out of version control.
+/docs/
+[Rr][Ee][Aa][Dd][Mm][Ee].[Mm][Dd]

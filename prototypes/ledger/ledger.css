@@ -1,0 +1,19 @@
+.demo-settings-link{margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}.demo-warning{color:#775000;background:#fcf0d5;border-radius:4px;padding:2px 5px}
+.tree{display:grid;gap:7px;margin:5px 0 0;padding:0;border:0}
+.worklink{display:grid;align-content:center;gap:8px;min-height:78px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#f6f9fc;text-align:left}
+.worklink:hover{background:#fff;border-color:#b1c7df}.worklink.active{background:white;border-color:var(--accent)}
+.worklink>strong{font-size:14px;line-height:1.45;font-weight:600}.work-meta{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;white-space:nowrap}.work-meta time{font-variant-numeric:tabular-nums}
+@media(min-width:581px) and (max-width:790px){.worklink{padding-inline:8px}.work-meta{gap:4px;font-size:11px}}
+@media(max-width:580px){.tree{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.worklink{min-width:0}}
+.logo-tile{display:inline-grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:7px;background:white;vertical-align:middle}
+.logo-tile img{width:22px;height:22px;object-fit:contain;display:block}
+.logo-1{background:#ff2442}.logo-1 img{width:25px;height:25px}
+.logo-5 img{width:19px;height:19px}
+.channelname{gap:8px}.detail.empty>.logo-tile{margin-right:3px}
+.channel-layout{grid-template-columns:minmax(285px,0.85fr) minmax(0,1.55fr)}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 10px;padding:8px 10px;text-align:left}
+.quick-stats{grid-column:1/-1;display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;color:var(--muted);font-size:11px;line-height:1.5;font-variant-numeric:tabular-nums}
+.quick-stats>span{white-space:nowrap}.quick-stats strong{font-size:12px;font-weight:650;color:var(--ink)}
+@media(max-width:920px){.channel-layout{grid-template-columns:minmax(236px,.9fr) minmax(0,1fr)}.channelindex{padding:14px}.quick-stats{column-gap:8px}}
+@media(max-width:790px){.channel-layout{grid-template-columns:1fr}.channels{align-items:start}}
+@media(max-width:580px){.channels{grid-template-columns:1fr}.ch{padding:8px 10px}.quick-stats{padding-left:36px}}

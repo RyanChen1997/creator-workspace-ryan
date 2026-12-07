@@ -9,6 +9,8 @@
   },
   "scripts": {
     "start": "electron .",
+    "dist:mac": "node scripts/package.cjs mac",
+    "dist:win": "node scripts/package.cjs win",
     "test": "node --test test/*.test.cjs",
     "test:platforms": "node test/creator-pages.cjs && node test/remaining-pages.cjs && node test/history-pages.cjs && node test/detail-pages.cjs",
     "test:pair": "node test/extension-pair.cjs",
@@ -24,6 +26,7 @@
   },
   "devDependencies": {
     "electron": "43.1.0",
+    "electron-builder": "26.18.0",
     "playwright-core": "1.65.1"
   }
 }

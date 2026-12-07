@@ -1,6 +1,11 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('studio', {
+  onRelease(callback) {
+    const listener = (_e, status) => callback(status);
+    ipcRenderer.on('cw:release', listener);
+    return () => ipcRenderer.removeListener('cw:release', listener);
+  },
   onSyncState(callback) {
     const listener = (_e, info) => callback(info);
     ipcRenderer.on('cw:sync-state', listener);
@@ -21,6 +26,11 @@ contextBridge.exposeInMainWorld('studio', {
       'snapshot',
       'pairChrome',
       'manageChrome',
+      'copyExtensionPath',
+      'releaseStatus',
+      'checkUpdate',
+      'openRelease',
+      'statistics',
       'chromeStatus',
       'syncPlatforms',
       'syncSetting',

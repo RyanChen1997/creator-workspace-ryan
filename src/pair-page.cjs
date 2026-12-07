@@ -1,6 +1,6 @@
 'use strict';
 const { createHash } = require('node:crypto');
-const key = require('../extensions/chrome/manifest.json').key;
+const { bundle, manifest: { key } } = require('./extension-bundle.cjs');
 const extensionId = createHash('sha256')
   .update(Buffer.from(key, 'base64'))
   .digest('hex')
@@ -19,7 +19,7 @@ const assets = new Map([
     ],
   ],
   ['/pair.js', ['application/javascript', asset('pairing/page.js')]],
-  ['/pair.css', ['text/css', asset('../extensions/chrome/pair.css')]],
+  ['/pair.css', ['text/css', readFileSync(join(bundle, 'pair.css'), 'utf8')]],
 ]);
 function servePair(req, res) {
   res.setHeader('Cache-Control', 'no-store');

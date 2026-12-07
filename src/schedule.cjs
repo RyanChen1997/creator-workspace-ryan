@@ -59,8 +59,9 @@ class SyncQueue {
     collect,
     notify = () => {},
     now = Date.now,
+    telemetry,
   }) {
-    Object.assign(this, { store, connected, collect, notify, now });
+    Object.assign(this, { store, connected, collect, notify, now, telemetry });
     this.plan = initial();
     this.busy = false;
     this.current = null;
@@ -188,7 +189,12 @@ class SyncQueue {
       report = { success: 0, failed: 0, skipped: 0 };
     const runId = randomUUID(),
       trigger = automatic ? 'scheduled' : id ? 'single' : 'batch';
-    let single,
+    const attempted = [], succeeded = [];
+    const eligible = (key) => {
+      const row = plan.rows[key], age = this.now() - row.lastSuccess;
+      return row.enabled && !(!row.error && !row.partialWarning && row.historyDays === 60 && row.lastSuccess && age >= 0 && age < FRESH);
+    };
+    let ticket, single,
       savedData = false;
     this.busy = true;
     try {
@@ -205,21 +211,15 @@ class SyncQueue {
       for (const key of id ? [id] : ids) {
         if (this.target !== target || this.plan !== plan)
           throw Error('工作区已切换，本轮停止');
-        const row = plan.rows[key],
-          age = this.now() - row.lastSuccess;
-        if (
-          !id &&
-          (!row.enabled ||
-            (!row.error &&
-              !row.partialWarning &&
-              row.historyDays === 60 &&
-              row.lastSuccess &&
-              age >= 0 &&
-              age < FRESH))
-        ) {
+        const row = plan.rows[key];
+        if (!id && !eligible(key)) {
           report.skipped++;
           continue;
         }
+        if (!id && !attempted.length) {
+          try { ticket = this.telemetry?.batchStart(runId, automatic ? 'scheduled' : 'manual_batch', ids.filter(eligible)); } catch { /* optional */ }
+        }
+        attempted.push(key);
         this.current = key;
         row.lastAttempt = this.now();
         this.publish();
@@ -255,6 +255,7 @@ class SyncQueue {
           } else {
             row.lastSuccess = this.now();
             report.success++;
+            succeeded.push(key);
           }
         }
         if (failure || row.partialWarning) {
@@ -287,6 +288,9 @@ class SyncQueue {
       }
       return id ? single : report;
     } finally {
+      if (ticket) {
+        try { this.telemetry.batchEnd(ticket, attempted, succeeded); } catch { /* optional */ }
+      }
       this.current = null;
       this.busy = false;
       this.publish(savedData && this.target === target);

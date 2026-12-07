@@ -7,6 +7,8 @@ const {
   shell,
   session,
   Menu,
+  clipboard,
+  net,
   powerMonitor,
   protocol,
 } = require('electron');
@@ -98,10 +100,31 @@ let bridgePromise,
   scheduleTimer,
   chromeConnected = false,
   peerVersion = null;
-const expectedVersion = require('../extensions/chrome/manifest.json').version;
+const { bundle, manifest: { version: expectedVersion } } = require('./extension-bundle.cjs');
+const { updateChecker, releaseUrl, prepareExtension } = require('./release.cjs');
+const userData = app.getPath('userData');
+const fetcher = (...args) => net.fetch(...args);
+const updates = updateChecker({ version: app.getVersion(), file: path.join(userData, 'release-check.json'), fetcher });
+const stats = require('./telemetry.cjs').telemetry({ file: path.join(userData, 'usage-statistics.json'), version: app.getVersion(), os: process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'macos' : process.platform, token: require('../package.json').posthogProjectToken || process.env.CW_POSTHOG_PROJECT_TOKEN, fetcher });
+let extensionError = '', maintenanceTimer, updateTimer;
+function prepareChrome() {
+  if (schedule.busy) throw Error('请等待本轮同步完成');
+  try { const dir = prepareExtension(bundle, userData); extensionError = ''; return dir; }
+  catch (e) { extensionError = '扩展文件未准备好，请点击复制扩展目录重试。'; throw e; }
+}
+register('copyExtensionPath', () => { clipboard.writeText(prepareChrome()); return true; });
+const releaseStatus = () => ({ ...updates.status(), stats: stats.status(), extensionError });
+register('releaseStatus', releaseStatus);
+register('checkUpdate', async () => { await updates.check(true); return releaseStatus(); });
+register('openRelease', () => shell.openExternal(releaseUrl));
+register('statistics', (on) => { if (typeof on !== 'boolean') throw Error('设置无效'); return stats.consent(on); });
+function noticeUpdate() {
+  if (win && !win.isDestroyed()) win.webContents.send('cw:release', releaseStatus());
+}
 const { SyncQueue, scheduleStore } = require('./schedule.cjs');
 const schedule = new SyncQueue({
-  store: scheduleStore(app.getPath('userData')),
+  store: scheduleStore(userData),
+  telemetry: stats,
   connected: () => chromeConnected,
   collect: async (target, platform, batch) => {
     let stage = 'collect';
@@ -145,6 +168,7 @@ register('chromeStatus', chromeStatus);
 function setChromeConnected(connected, version = null) {
   chromeConnected = connected;
   peerVersion = version;
+  if (connected) { try { stats.connected(version); } catch { /* optional */ } }
   if (win && !win.isDestroyed())
     win.webContents.send('cw:chrome-connection', chromeStatus());
   schedule.tick();
@@ -211,13 +235,20 @@ async function openInChrome(url) {
             : resolve(),
       ),
     );
+  } else if (process.platform === 'win32') {
+    const exe = [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA].filter(Boolean).map(base => path.join(base, 'Google', 'Chrome', 'Application', 'chrome.exe')).find(p => fs.existsSync(p));
+    if (!exe) throw Error('未找到 Google Chrome，请安装 Chrome 后重试。');
+    await new Promise((resolve, reject) => {
+      const child = require('node:child_process').spawn(exe, [url], { detached: true, stdio: 'ignore' });
+      child.once('error', reject); child.once('spawn', () => { child.unref(); resolve(); });
+    });
   } else await shell.openExternal(url);
 }
 async function openExtensionManager() {
   // An http page cannot navigate to chrome://. Route only this fixed URL
   // through the already-running browser, never a URL supplied by the page.
   const url = 'chrome://extensions/';
-  if (process.platform !== 'darwin') return shell.openExternal(url);
+  if (process.platform !== 'darwin') return openInChrome(url);
   const { promisify } = require('node:util');
   await promisify(require('node:child_process').execFile)(
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [url],
@@ -225,6 +256,7 @@ async function openExtensionManager() {
   );
 }
 async function openPairPage() {
+  prepareChrome();
   await openInChrome((await bridge()).pairingUrl());
 }
 register('pairChrome', openPairPage);
@@ -310,6 +342,7 @@ function window() {
     restartWatch();
   });
   restartWatch();
+  try { stats.opened(chromeConnected, peerVersion); } catch { /* optional */ }
   win.loadFile(entry);
 }
 // On macOS closing the last window leaves the bridge running. A second `npm start`
@@ -348,14 +381,32 @@ app.whenReady().then(() => {
   scheduleTimer = setInterval(() => schedule.tick(), 15000);
   scheduleTimer.unref();
   powerMonitor.on('resume', () => schedule.tick());
+  const managed = path.join(userData, 'browser-extensions');
+  if (fs.existsSync(managed)) { try { prepareChrome(); } catch { /* surfaced in settings */ } }
   bridge().catch((e) => console.warn(e.message));
   window();
+  if (app.isPackaged) {
+    const check = () => updates.check().then(noticeUpdate).catch(() => {});
+    check(); updateTimer = setInterval(check, 3600000).unref();
+  }
+  maintenanceTimer = setInterval(() => stats.flush().catch(() => {}), 15000).unref();
+  if (stats.status().configured && !stats.status().decided) {
+    const firstWindow = win;
+    dialog.showMessageBox(firstWindow, { type: 'question', message: '允许发送使用统计？', detail: '向美国区 PostHog 发送随机安装 ID、系统与版本、打开工作台、扩展连接结果，以及每日首轮批量同步的平台和结果。不发送作品、账号或本地路径。可在设置中关闭。', buttons: ['不参加', '允许统计'], defaultId: 0, cancelId: 0 }).then(({ response }) => {
+      if (stats.status().decided) return;
+      stats.consent(response === 1);
+      if (response === 1 && win === firstWindow) stats.opened(chromeConnected, peerVersion);
+      noticeUpdate();
+    }).catch(() => {});
+  }
   app.on('activate', showWorkbench);
 });
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
 app.on('will-quit', () => {
+  clearInterval(maintenanceTimer);
+  clearInterval(updateTimer);
   clearInterval(scheduleTimer);
   schedule.select(null);
   bridgePromise?.then((b) => b.close()).catch(() => {});

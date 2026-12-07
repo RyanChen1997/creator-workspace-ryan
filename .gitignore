@@ -8,3 +8,4 @@ dist/
 # Keep local documentation out of version control.
 /docs/
 [Rr][Ee][Aa][Dd][Mm][Ee].[Mm][Dd]
+!/README.md

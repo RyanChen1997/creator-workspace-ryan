@@ -3,14 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>配对 Chrome · 创作工作台</title>
+    <title>配对 Chrome · Ryan自媒体工作台</title>
     <link rel="stylesheet" href="/pair.css" />
+    <link rel="stylesheet" href="/install.css" />
   </head>
   <body class="pair-page">
     <main class="pair-card" data-state="checking">
       <header class="mast">
         <b class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></b
-        >创作工作台<span>本机连接</span>
+        >Ryan自媒体工作台<span>本机连接</span>
       </header>
       <div class="pair-body">
         <h1>连接 Chrome 扩展</h1>
@@ -27,15 +28,16 @@
           <h2 id="state-title">正在检测扩展…</h2>
           <p id="state-note">请保持工作台打开。</p>
         </section>
-        <div id="install-guide" hidden>
-          <div class="actions"><button id="manager">打开 Chrome 扩展管理页</button></div>
+        <section id="install-guide" aria-label="首次安装扩展" hidden>
           <ol>
-            <li>如果列表中已有工作台扩展，请启用它。</li>
-            <li>如果没有，请开启开发者模式，点「加载已解压的扩展程序」，回工作台「设置」点「复制扩展目录」，在文件选择窗口粘贴该路径。Mac 上可先按 ⌘⇧G。</li>
-            <li>保留本页，安装或启用后会继续连接，无需回工作台重新发起。</li>
+            <li><strong>打开 Chrome 扩展中心</strong><p>保留本页，在新标签页地址栏输入 <code>chrome://extensions</code> 并回车。</p></li>
+            <li><strong>加载已解压的扩展程序</strong><p>打开右上角的「开发者模式」，再点左上方「加载已解压的扩展程序」。如果列表中已有工作台扩展，直接启用即可。</p></li>
+            <li><strong>选择工作台的扩展目录</strong><p id="folder-tip">在文件选择窗口粘贴下方路径，选中该文件夹。</p>
+              <div class="directory"><span>本机扩展目录</span><code id="extension-dir">正在读取…</code></div>
+            </li>
           </ol>
-          <p id="manager-note">也可在新标签页地址栏输入 <code>chrome://extensions/</code>。</p>
-        </div>
+          <p class="continue-note">安装后回到本页，会自动检测扩展并继续配对。</p>
+        </section>
       </div>
       <footer>仅连接这台电脑，无需输入配对码。</footer>
     </main>

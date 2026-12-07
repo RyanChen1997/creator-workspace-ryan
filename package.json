@@ -1,7 +1,9 @@
 {
   "name": "creator-workspace-ryan",
-  "version": "0.1.0",
+  "displayName": "Ryan自媒体工作台",
+  "version": "0.1.5",
   "private": true,
+  "license": "MIT",
   "description": "本地优先的自媒体工作台",
   "main": "src/main.cjs",
   "engines": {
@@ -9,6 +11,7 @@
   },
   "scripts": {
     "start": "electron .",
+    "configure:posthog": "node scripts/release-telemetry.cjs",
     "dist:mac": "node scripts/package.cjs mac",
     "dist:win": "node scripts/package.cjs win",
     "test": "node --test test/*.test.cjs",

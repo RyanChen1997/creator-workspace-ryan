@@ -41,12 +41,13 @@ test('updates: persisted daily limit, manual check, stable versions only, offlin
   assert.equal(failed.available, '0.10.1'); assert.ok(failed.error); assert.equal(n, 2);
   assert.equal(updateChecker({ ...opts, version: '0.10.1' }).status().available, null);
 });
-test('telemetry: opt-in only; per-open handshake; daily ticket survives restart and midnight; revoke clears pending records', async t => {
+test('telemetry: first open defaults on; per-open handshake; daily ticket survives restart and midnight; revoke clears pending records', async t => {
   const file = path.join(temp(t), 'stats.json'); let clock = Date.parse('2026-12-06T15:59:59Z');
   const opts = { file, now: () => clock, token: 'phc_test', version: '0.1.0', os: 'macos' };
   const events = () => JSON.parse(fs.readFileSync(file)).queue.map(q => q.event);
-  const a = telemetry(opts); a.opened(true, '0.8.6'); assert.equal(fs.existsSync(file), false);
-  a.consent(true); a.opened(false); a.connected('0.8.6'); a.connected('0.8.6');
+  const a = telemetry(opts); assert.equal(fs.existsSync(file), false);
+  a.opened(false); assert.equal(a.status().enabled, true);
+  a.connected('0.8.6'); a.connected('0.8.6');
   assert.deepEqual(events().map(e => e.event), ['app_opened', 'extension_connection_result']);
   assert.equal(events()[0].properties.launch_id, events()[1].properties.launch_id);
   const run = a.batchStart('one', 'scheduled', ['bilibili', 'x']); assert.ok(run);
@@ -66,7 +67,7 @@ test('flush: retry retains event, request id and occurrence timestamp; no raw pl
     if (seen.length === 1) throw Error('offline');
     return { ok: true, status: 200, json: async () => ({ results: { [e.uuid]: { result: 'ok' } } }) };
   }});
-  a.consent(true); a.opened(true, null); await a.flush(); await a.flush(); assert.equal(seen.length, 1);
+  a.opened(true, null); await a.flush(); await a.flush(); assert.equal(seen.length, 1);
   now += 120000; await a.flush(); assert.equal(seen.length, 3);
   assert.deepEqual(seen[0].e, seen[1].e); assert.equal(seen[0].headers['PostHog-Request-Id'], seen[1].headers['PostHog-Request-Id']);
   assert.deepEqual(JSON.parse(fs.readFileSync(file)).queue, []); a.consent(false);

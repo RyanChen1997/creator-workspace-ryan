@@ -4,19 +4,27 @@ const test = require('node:test'),
   { WebSocket } = require('ws');
 const { startBridge } = require('../src/chrome-bridge.cjs'),
   { extensionId } = require('../src/pair-page.cjs');
-test('extension manager opens once, only with a live desktop grant and same origin', async (t) => {
-  let opens = 0;
-  const bridge = await startBridge('a'.repeat(48), 0, undefined, undefined, () => opens++);
+test('pair page no longer exposes an extension manager action', async (t) => {
+  const bridge = await startBridge('a'.repeat(48), 0);
   t.after(() => bridge.close());
   const url = new URL(bridge.pairingUrl());
-  const post = (origin, token) => fetch(url.origin + '/extension-manager', {
-    method: 'POST', headers: { Origin: origin, Authorization: `Bearer ${token}` },
-  }).then(r => r.status);
-  assert.equal(await post('https://example.org', url.hash.slice(1)), 403);
-  assert.equal(await post(url.origin, ''), 403);
-  assert.equal(await post(url.origin, url.hash.slice(1)), 204);
-  assert.equal(await post(url.origin, url.hash.slice(1)), 409);
-  assert.equal(opens, 1);
+  assert.equal((await fetch(url.origin + '/extension-manager', { method: 'POST' })).status, 404);
+});
+
+test('install directory is only disclosed to an active same-origin pairing page', async t => {
+  const bridge = await startBridge('b'.repeat(48), 0);
+  t.after(() => bridge.close());
+  const dir = '/Users/Example User/示例工作台/chrome';
+  const url = new URL(bridge.pairingUrl(dir));
+  const endpoint = url.origin + '/pair-directory';
+  const post = (token, origin = url.origin) => fetch(endpoint, { method: 'POST', headers: { Origin: origin, Authorization: `Bearer ${token}` } });
+  assert.equal((await fetch(endpoint)).status, 403);
+  assert.equal((await post('wrong')).status, 403);
+  assert.equal((await post(url.hash.slice(1), 'https://example.com')).status, 403);
+  assert.ok(!(await (await fetch(url.origin + '/pair')).text()).includes(dir));
+  assert.deepEqual(await (await post(url.hash.slice(1))).json(), { directory: dir });
+  bridge.pairingUrl(dir);
+  assert.equal((await post(url.hash.slice(1))).status, 403);
 });
 
 test('pairing: public install page contains no grant/key; proper extension can exchange an explicitly issued grant once', async (t) => {

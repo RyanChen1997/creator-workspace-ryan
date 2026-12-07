@@ -10,6 +10,23 @@ function show(state, heading, note) {
   document.querySelector('#state-note').textContent = note;
   document.querySelector('#install-guide').hidden = state !== 'missing';
 }
+let loadedDirectory = false;
+async function showDirectory() {
+  if (loadedDirectory) return;
+  const field = document.querySelector('#extension-dir');
+  try {
+    const response = await fetch('/pair-directory', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+    if (response.status === 403) return expired();
+    if (!response.ok) throw Error();
+    const { directory } = await response.json();
+    if (!directory) throw Error();
+    field.textContent = directory;
+    loadedDirectory = true;
+    document.querySelector('#folder-tip').textContent = navigator.platform.startsWith('Mac')
+      ? '在文件选择窗口按 ⌘⇧G，粘贴下方路径并回车，再点「选择」。'
+      : '在文件选择窗口的地址栏粘贴下方路径，按回车，再点「选择文件夹」。';
+  } catch { field.textContent = '目录暂时无法读取，请确认工作台仍在运行。'; }
+}
 function expired() {
   clearTimeout(timer);
   stopped = true;
@@ -32,22 +49,13 @@ async function pair() {
     else expired();
   } catch {
     if (stopped) return;
-    show('missing', '未检测到工作台扩展', '请在当前 Chrome 用户配置中安装或启用扩展。');
-    timer = setTimeout(pair, 1500);
+    show('missing', '未检测到工作台扩展', '请在平时登录创作者后台的 Chrome 用户配置中，按以下步骤安装或启用扩展。');
+    await showDirectory();
+    if (!stopped) timer = setTimeout(pair, 1500);
   } finally {
     checking = false;
   }
 }
-document.querySelector('#manager').onclick = async (e) => {
-  e.currentTarget.disabled = true;
-  try {
-    const res = await fetch('/extension-manager', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
-    if (res.status === 403) return expired();
-    if (!res.ok) throw Error();
-  } catch {
-    document.querySelector('#manager-note').textContent = '请在新标签页地址栏输入 chrome://extensions/，保留本页。';
-  }
-};
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && document.querySelector('main').dataset.state === 'missing') pair();
 });

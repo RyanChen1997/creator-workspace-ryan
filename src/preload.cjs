@@ -25,8 +25,6 @@ contextBridge.exposeInMainWorld('studio', {
     [
       'snapshot',
       'pairChrome',
-      'manageChrome',
-      'copyExtensionPath',
       'releaseStatus',
       'checkUpdate',
       'openRelease',

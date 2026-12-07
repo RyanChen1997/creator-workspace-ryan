@@ -8,27 +8,20 @@ async function startBridge(
   port = 47863,
   connectionChanged = () => {},
   requestPair = () => {},
-  openManager = () => {},
 ) {
-  let grant, expires = 0, managerOpened = false;
-  const http = require('node:http').createServer(async (req, res) => {
-    if (req.url !== '/extension-manager') return servePair(req, res);
+  let grant, installDirectory, expires = 0;
+  const http = require('node:http').createServer((req, res) => {
+    if (req.url !== '/pair-directory') return servePair(req, res);
     const host = `127.0.0.1:${req.socket.localPort}`;
     res.setHeader('Cache-Control', 'no-store');
-    if (req.method !== 'POST' || req.headers.host !== host ||
-        req.headers.origin !== `http://${host}` || !grant || Date.now() >= expires ||
-        req.headers.authorization !== `Bearer ${grant}`) {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (req.method !== 'POST' || req.headers.host !== host || req.headers.origin !== `http://${host}` ||
+        !grant || Date.now() >= expires || req.headers.authorization !== `Bearer ${grant}`) {
       res.writeHead(403).end();
       return;
     }
-    if (managerOpened) return res.writeHead(409).end();
-    managerOpened = true;
-    try {
-      await openManager();
-      res.writeHead(204).end();
-    } catch {
-      res.writeHead(503).end();
-    }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ directory: installDirectory }));
   });
   const server = new WebSocketServer({
     server: http,
@@ -171,9 +164,9 @@ async function startBridge(
   });
   return {
     port: server.address().port,
-    pairingUrl() {
+    pairingUrl(directory = null) {
+      installDirectory = directory;
       grant = require('node:crypto').randomBytes(24).toString('hex');
-      managerOpened = false;
       expires = Date.now() + 5 * 60000;
       return `http://127.0.0.1:${http.address().port}/pair#${grant}`;
     },

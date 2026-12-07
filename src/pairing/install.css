@@ -1,0 +1,13 @@
+/* Desktop-hosted installation instructions; keep the shared card unchanged when paired. */
+.pair-card[data-state='missing'] { width: min(100%, 550px); }
+#install-guide { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px; }
+#install-guide ol { counter-reset: step; padding: 0; margin: 0; list-style: none; }
+#install-guide li { position: relative; padding-left: 32px; }
+#install-guide li + li { margin-top: 14px; }
+#install-guide li::before { counter-increment: step; content: counter(step); position: absolute; top: 1px; left: 0; width: 22px; text-align: center; border-radius: 5px; background: var(--bg); color: var(--accent); font-weight: 650; }
+#install-guide strong { display: block; margin-bottom: 3px; font-size: 14px; color: var(--ink); }
+#install-guide .directory { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; }
+.directory span, .directory code { display: block; }
+.directory span { margin-bottom: 3px; font-size: 12px; }
+.directory code { overflow-wrap: anywhere; user-select: all; }
+.continue-note { margin: 16px 0 0; font-size: 13px; color: var(--muted); }

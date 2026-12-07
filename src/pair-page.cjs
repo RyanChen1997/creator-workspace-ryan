@@ -19,6 +19,7 @@ const assets = new Map([
     ],
   ],
   ['/pair.js', ['application/javascript', asset('pairing/page.js')]],
+  ['/install.css', ['text/css', asset('pairing/install.css')]],
   ['/pair.css', ['text/css', readFileSync(join(bundle, 'pair.css'), 'utf8')]],
 ]);
 function servePair(req, res) {

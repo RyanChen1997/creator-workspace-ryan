@@ -6,7 +6,9 @@ const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const win = process.argv[2] === 'win';
 if (!win && process.argv[2] !== 'mac') throw Error('期望 mac 或 win');
+process.env.CW_PACKAGE_TARGET = win ? 'win' : 'mac';
 const config = require('../release.config.cjs');
+console.log(config.extraMetadata.posthogProjectToken ? '使用统计：安装包已配置，首次启动默认开启，可在设置中关闭。' : '使用统计：未配置，本次安装包不会上报。');
 const cli = require.resolve('electron-builder/cli.js');
 const args = [cli, '--config', 'release.config.cjs', ...(win ? ['--win', '--x64'] : ['--mac', '--arm64']), '--publish', 'never'];
 // Use the locally installed Electron on a native build rather than downloading it again.

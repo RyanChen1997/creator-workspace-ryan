@@ -1,20 +1,29 @@
 'use strict';
+const { existsSync } = require('node:fs');
 const { randomUUID, randomUUIDv7 } = require('node:crypto');
 const { readJson, saveJson } = require('./release.cjs');
 const endpoint = 'https://us.i.posthog.com/i/v1/analytics/events';
 const week = 7 * 86400000;
 const chinaDay = (ms) => new Date(ms + 8 * 3600000).toISOString().slice(0, 10);
 
+function packagedProjectToken(packaged, platform, metadata) {
+  return packaged && ['darwin', 'win32'].includes(platform) && platform === metadata.telemetryPlatform
+    ? metadata.posthogProjectToken : undefined;
+}
+
 // Only typed methods below create events. No generic renderer IPC or sync payloads.
 function telemetry({ file, token, version, os, fetcher, now = Date.now }) {
-  let state = readJson(file, null) || {}, request, nextAttempt = 0;
-  const launches = new Map();
   const configured = /^phc_[A-Za-z0-9_-]+$/.test(token || '');
+  let state = configured ? readJson(file, null) || {} : {}, request, nextAttempt = 0;
+  const launches = new Map();
   const enabled = () => configured && !!state.id;
   const save = () => saveJson(file, state);
-  const status = () => ({ configured, enabled: enabled(), decided: typeof state.decided === 'boolean' });
+  const status = () => ({ configured, enabled: enabled() });
   function consent(on) {
-    if (on && !configured) throw Error('此构建尚未配置使用统计');
+    if (!configured) {
+      if (on) throw Error('此构建尚未配置使用统计');
+      return status();
+    }
     if (on && enabled()) return status();
     for (const timer of launches.values()) clearTimeout(timer);
     launches.clear();
@@ -42,6 +51,13 @@ function telemetry({ file, token, version, os, fetcher, now = Date.now }) {
     record('extension_connection_result', { launch_id: id, result: ok ? 'success' : 'failed', ...(peer ? { extension_version: peer } : {}), ...(!ok ? { reason: 'timeout' } : {}) });
   }
   function opened(connected, peer) {
+    // Initialize only for the primary window of a genuinely new official install.
+    // Never overwrite an old opt-out (or unreadable preferences) on upgrade.
+    if (configured && !state.id && !state.decided && !existsSync(file)) {
+      const first = { id: randomUUID(), queue: [] };
+      saveJson(file, first);
+      state = first;
+    }
     if (!enabled()) return;
     const id = randomUUID();
     record('app_opened', { launch_id: id });
@@ -85,4 +101,4 @@ function telemetry({ file, token, version, os, fetcher, now = Date.now }) {
   }
   return { status, consent, opened, connected, batchStart, batchEnd, flush };
 }
-module.exports = { telemetry };
+module.exports = { telemetry, packagedProjectToken };

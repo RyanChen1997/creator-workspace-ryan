@@ -13,6 +13,10 @@ if (!executablePath) throw Error('请提供打包后的工作台可执行文件�
   let electron;
   try {
     fs.mkdirSync(root); fs.mkdirSync(profile);
+    // Exercise a returning user who declined, without polluting production analytics.
+    const usageFile = path.join(profile, 'usage-statistics.json');
+    const declined = JSON.stringify({ decided: true });
+    fs.writeFileSync(usageFile, declined);
     const w = init(root), title = '给创作者做一个本地工作台';
     create(w, title, '2026-06-08');
     create(w, '从脚本到第一版成片', '2026-06-01');
@@ -30,12 +34,31 @@ if (!executablePath) throw Error('请提供打包后的工作台可执行文件�
     if (process.argv[3]) await page.screenshot({ path: process.argv[3], animations: 'disabled' });
     await page.locator('[data-action="settings"]').click();
     assert.equal(await electron.evaluate(({ app }) => app.isPackaged), true);
-    await electron.evaluate(({ clipboard }) => { clipboard.writeText = () => {}; });
-    await page.locator('[data-action="copy-extension"]').click();
-    await page.locator('#notice').filter({ hasText: '扩展目录已复制' }).waitFor();
-    const ext = path.join(profile, 'browser-extensions/chrome');
+    assert.equal(await electron.evaluate(({ app }) => app.getName()), 'Ryan自媒体工作台');
+    assert.equal(await page.title(), 'Ryan自媒体工作台');
+    const ext = fs.realpathSync(path.join(profile, 'browser-extensions/chrome'));
+    assert.equal(await page.locator('[data-extension-dir]').count(), 0);
+    assert.equal(await page.locator('[data-action="copy-extension"], [data-action="manage-chrome"]').count(), 0);
+    if (process.platform === 'darwin') {
+      await electron.evaluate(({ clipboard }) => {
+        clipboard.writeText = (value) => { globalThis.copiedExtensionPath = value; };
+        process.getBuiltinModule('node:child_process').execFile = (_file, args, cb) => { globalThis.pairPageUrl = args.at(-1); cb(null); };
+        // If a real desktop owns 47863, the bridge retries on connect. Use an isolated port in this test.
+        const http = process.getBuiltinModule('node:http');
+        const listen = http.Server.prototype.listen;
+        http.Server.prototype.listen = function (port, ...args) { return listen.call(this, port === 47863 ? 0 : port, ...args); };
+      });
+      await page.locator('[data-action="pair-chrome"]').click();
+      await page.locator('#notice').filter({ hasText: '扩展目录已复制' }).waitFor();
+      const copied = await electron.evaluate(() => globalThis.copiedExtensionPath);
+      assert.equal(fs.realpathSync(copied), ext);
+      const url = new URL(await electron.evaluate(() => globalThis.pairPageUrl));
+      const res = await fetch(url.origin + '/pair-directory', { method: 'POST', headers: { Origin: url.origin, Authorization: `Bearer ${url.hash.slice(1)}` } });
+      assert.deepEqual(await res.json(), { directory: copied });
+    }
     assert.equal(JSON.parse(fs.readFileSync(path.join(ext, 'manifest.json'))).key, require('../extensions/chrome/manifest.json').key);
     assert.ok(fs.existsSync(path.join(ext, 'worker.js')));
-    console.log('PASS: packaged application, actual renderer/assets, sample data and bundled extension preparation');
+    assert.equal(fs.readFileSync(usageFile, 'utf8'), declined);
+    console.log('PASS: packaged application, renderer/assets, extension preparation and persisted telemetry opt-out');
   } finally { await electron?.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

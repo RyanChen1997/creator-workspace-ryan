@@ -12,7 +12,6 @@ const { startBridge } = require('../src/chrome-bridge.cjs'),
   let ctx,
     connected = false,
     confirmations = 0,
-    managers = 0,
     page;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cw-extension-smoke-'));
   let bridge = await startBridge(
@@ -23,7 +22,6 @@ const { startBridge } = require('../src/chrome-bridge.cjs'),
       confirmations++;
       await (await ctx.newPage()).goto(bridge.pairingUrl());
     },
-    () => managers++,
   );
   try {
     const ext = path.join(tmp, 'ext');
@@ -44,8 +42,9 @@ const { startBridge } = require('../src/chrome-bridge.cjs'),
       args: ['--enable-unsafe-extension-debugging'],
     });
     page = ctx.pages()[0];
-    await page.goto(bridge.pairingUrl());
+    await page.goto(bridge.pairingUrl(ext));
     await page.getByText(/未检测到工作台扩展/).waitFor();
+    await page.getByText(ext, { exact: true }).waitFor();
     assert.equal(connected, false);
     assert.equal(await page.locator('#install-guide').isVisible(), true);
     assert.equal(await page.evaluate(() => location.hash), '');
@@ -55,15 +54,13 @@ const { startBridge } = require('../src/chrome-bridge.cjs'),
     assert.equal(await page.locator('#install-guide').isVisible(), false);
     await page.goto('about:blank');
     await page.goto(bridge.pairingUrl());
-    const managerResponse = page.waitForResponse(r => r.url().endsWith('/extension-manager'));
-    await page.getByRole('button', { name: '打开 Chrome 扩展管理页' }).click();
-    assert.equal((await managerResponse).status(), 204);
-    assert.equal(managers, 1);
+    assert.equal(await page.getByRole('button', { name: '打开 Chrome 扩展管理页' }).count(), 0);
     const confirmationPage = ctx.waitForEvent('page', { timeout: 12000 });
     const cdp = await ctx.browser().newBrowserCDPSession();
     assert.equal((await cdp.send('Extensions.loadUnpacked', { path: ext })).id, extensionId);
     const popup = await confirmationPage;
     await page.getByText('已检测到扩展，等待确认').waitFor();
+    assert.equal(await page.locator('#install-guide').isVisible(), false);
     assert.equal(connected, false);
     await popup.locator('#pair').click();
     await popup.locator('#status.connected').waitFor();
@@ -71,6 +68,7 @@ const { startBridge } = require('../src/chrome-bridge.cjs'),
     await page.goto('about:blank');
     await page.goto(bridge.pairingUrl());
     await page.getByText('扩展已连接', { exact: true }).waitFor();
+    assert.equal(await page.locator('#install-guide').isVisible(), false);
     await popup.locator('#forget').click();
     await popup.getByText('未配对', { exact: true }).waitFor();
     assert.equal(connected, false);
@@ -111,7 +109,7 @@ const { startBridge } = require('../src/chrome-bridge.cjs'),
     const targets = await cdp.send('Target.getTargets');
     assert.ok(!targets.targetInfos.some(t => t.type === 'service_worker' && t.url.startsWith(`chrome-extension://${extensionId}/`)), 'extension worker actually stopped');
     await restartAndWait(70000);
-    console.log('PASS: cold worker wake → missing → manager action → install → automatic detection → confirm → forget/pair → reconnect after desktop restart.');
+    console.log('PASS: cold worker wake → missing → install → automatic detection → confirm → forget/pair → reconnect after desktop restart.');
   } finally {
     await ctx?.close();
     await bridge.close();

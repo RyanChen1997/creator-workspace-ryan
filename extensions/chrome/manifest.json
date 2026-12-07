@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "创作工作台 · 平台只读同步",
-  "version": "0.8.6",
+  "name": "Ryan自媒体工作台 · 平台只读同步",
+  "version": "0.8.7",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzO7jlxF2JbpptFdU1L7BkcjkmgsROI3jSes1/clbopnrqKBQCPzX/igeWLfCgBfJ/6s6xXXiq2d/588xi61EqPlgyu5mJiDP6H51S5KWXSEcVdOrIEJUf2/fZ3NHFkRSMbtALTftjW/i+mU5LjU0Jj7fAsgSD8gmTcksR+LU8LdpVfhtLQEyrs2NUhg0gazColWDrT6FgMdHRopiUJ0+5vAodEsfn6U4uumhw+tlQSVmqR4UEY8C7l8ChUyp0R0R1SWguMLVVBoJkJN1OQwpQUvvI/YMq1xnVZm8D6cixnt5GmweLWRmbg46gG3Sga9Y6fwBWTtUTXKkEqbs0bPDrwIDAQAB",
   "externally_connectable": { "matches": ["http://127.0.0.1/*"] },
   "minimum_chrome_version": "120",
@@ -21,7 +21,7 @@
     "https://www.youtube.com/feeds/*"
   ],
   "background": { "service_worker": "worker.js", "type": "module" },
-  "action": { "default_popup": "pair.html", "default_title": "工作台连接" },
+  "action": { "default_popup": "pair.html", "default_title": "连接 Ryan自媒体工作台" },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'; connect-src ws://127.0.0.1:47863 https://api.bilibili.com https://member.bilibili.com https://www.youtube.com/feeds/"
   }

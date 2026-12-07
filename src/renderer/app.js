@@ -512,7 +512,7 @@ function settingsPage() {
     .join('');
   const interval = `<div class="sync-interval" role="radiogroup" aria-label="定时同步间隔"><i aria-hidden="true"></i>${intervals.map((h) => `<label><input type="radio" name="sync-interval" data-sync-setting="interval" value="${h}" ${h === (plan?.interval ?? 0) ? 'checked' : ''} ${ws ? '' : 'disabled'}><span>${h ? h + ' 小时' : '关闭'}</span></label>`).join('')}</div>`;
   const platformsBox = `<section class="sync-platform-list" aria-label="同步平台"><div class="platform-columns" aria-hidden="true"><span>平台</span><span>参与批量</span><span>单独同步</span></div>${rows}</section>`;
-  return `<div class="heading"><div><small class="over">WORKSPACE SETTINGS</small><h1>设置</h1></div></div><div class="settings-sections"><section class="panel">${title('平台同步')}${row('Chrome 扩展', '<span data-connection-text class="' + (chromeConnected ? 'sync-connected' : '') + '">' + connectionLabel() + '</span><small class="extension-version" data-version-note>' + esc(versionNote()) + '</small>', action('copy-extension', '', '复制扩展目录') + action('manage-chrome', '', '扩展管理') + action('pair-chrome', '', '连接 Chrome 扩展'))}${row('一键同步', `<span data-batch-note>${esc(batchNote(plan))}</span>`, syncButton('', '一键同步'))}${platformsBox}${row('定时同步', `<span data-plan-note>${esc(planNote(plan))}</span>`, interval)}${row('失败日志', '仅记录未完成或报错的同步；重试成功后保留历史记录。', action('sync-failure-folder', '', '打开失败日志目录', '', ws ? '' : 'disabled'))}</section><section class="panel">${title('本地工作区')}${row('工作区目录', ws ? '<span class="workspace-path">' + esc(ws.root) + '</span>' : '尚未打开工作区。', action('open', '', ws ? '切换工作区' : '打开工作区') + action('init', '', '初始化工作区'))}${row('刷新本地数据', '重新读取作品文件与数据库，不访问平台后台。', action('refresh', '', '刷新', '', ws ? '' : 'disabled'))}</section><section class="panel">${title('关于工作台')}${row('软件版本', `当前 ${esc(release.version || '—')}。${esc(release.error || (release.available ? '新版 ' + release.available + ' · ' + release.summary : '稳定版由 GitHub Releases 分发。'))}`, action('check-update', '', '检查更新') + (release.available ? action('open-release', '', '下载新版') : ''))}${row('使用统计', '自愿向美国区 PostHog 发送安装标识、系统、版本、打开、扩展连接及每日首轮批量同步结果，不发送账号或作品。', action('toggle-stats', '', release.stats?.configured ? (release.stats.enabled ? '关闭使用统计' : '允许使用统计') : '此构建未启用', '', release.stats?.configured ? '' : 'disabled'))}</section></div>`;
+  return `<div class="heading"><div><small class="over">WORKSPACE SETTINGS</small><h1>设置</h1></div></div><div class="settings-sections"><section class="panel">${title('平台同步')}${row('Chrome 扩展', '<span data-connection-text class="' + (chromeConnected ? 'sync-connected' : '') + '">' + connectionLabel() + '</span><small class="extension-version" data-version-note>' + esc(versionNote()) + '</small>', action('pair-chrome', '', '连接 Chrome 扩展'))}${row('一键同步', `<span data-batch-note>${esc(batchNote(plan))}</span>`, syncButton('', '一键同步'))}${platformsBox}${row('定时同步', `<span data-plan-note>${esc(planNote(plan))}</span>`, interval)}${row('失败日志', '仅记录未完成或报错的同步；重试成功后保留历史记录。', action('sync-failure-folder', '', '打开失败日志目录', '', ws ? '' : 'disabled'))}</section><section class="panel">${title('本地工作区')}${row('工作区目录', ws ? '<span class="workspace-path">' + esc(ws.root) + '</span>' : '尚未打开工作区。', action('open', '', ws ? '切换工作区' : '打开工作区') + action('init', '', '初始化工作区'))}${row('刷新本地数据', '重新读取作品文件与数据库，不访问平台后台。', action('refresh', '', '刷新', '', ws ? '' : 'disabled'))}</section><section class="panel">${title('关于工作台')}${row('软件版本', `当前 ${esc(release.version || '—')}。${esc(release.error || (release.available ? '新版 ' + release.available + ' · ' + release.summary : '稳定版由 GitHub Releases 分发。'))}`, action('check-update', '', '检查更新') + (release.available ? action('open-release', '', '下载新版') : ''))}${row('使用统计', release.stats?.configured ? '官方安装包默认开启，可随时关闭。向美国区 PostHog 发送随机安装标识、系统、版本、打开、扩展连接及每日首轮批量同步结果，不发送账号或作品。' : '此构建不发送使用统计。', action('toggle-stats', '', release.stats?.configured ? (release.stats.enabled ? '关闭使用统计' : '开启使用统计') : '此构建未启用', '', release.stats?.configured ? '' : 'disabled'))}</section></div>`;
 }
 // Patch just the live connection indicators, never remount an open document editor.
 function paintConnection() {
@@ -661,17 +661,12 @@ root.addEventListener('click', async (e) => {
       render();
       return;
     }
-    if (a === 'copy-extension') { await api.copyExtensionPath(); tell('扩展目录已复制，请在 Chrome 中选择「加载已解压的扩展程序」。'); return; }
     if (a === 'check-update') { release = await api.checkUpdate(); render(); tell(release.error || (release.available ? `有新版本 ${release.available}` : '当前已是最新稳定版。')); return; }
     if (a === 'open-release') { await api.openRelease(); return; }
     if (a === 'toggle-stats') { release.stats = await api.statistics(!release.stats?.enabled); render(); return; }
-    if (a === 'manage-chrome') {
-      await api.manageChrome();
-      return;
-    }
     if (a === 'pair-chrome') {
       await api.pairChrome();
-      tell('已打开扩展检测页，请查看 Chrome。');
+      tell('扩展目录已复制，已打开 Chrome 配对页。');
       return;
     }
     if (a === 'sync-failure-folder') {
